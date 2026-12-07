@@ -4,7 +4,7 @@
 |---|---|
 | Status | Draft |
 | Version | 0.1 |
-| Editors | Makhtar Diouf (group 1), Mathis Borges (group 3), William Vandal (group 4), Ivane Kastner (group 5), Berol Kuicheu (group 7), Ange Fred Peughouia (group 8), Benjamin Leclerc (group 11) |
+| Editors | Makhtar Diouf (group 1), Aksil Sadi (group 2), Mathis Borges (group 3), William Vandal (group 4), Ivane Kastner (group 5), Berol Kuicheu (group 7), Ange Fred Peughouia (group 8), Benjamin Leclerc (group 11) |
 
 ## Summary
 

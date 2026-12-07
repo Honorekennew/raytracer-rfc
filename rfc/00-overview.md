@@ -4,7 +4,7 @@
 |---|---|
 | Status | Draft |
 | Version | 0.1 |
-| Editors | One per group: name and group |
+| Editors | Makhtar Diouf (group 1), Mathis Borges (group 3), William Vandal (group 4), Ange Fred Peughouia (group 8) |
 
 ## Summary
 

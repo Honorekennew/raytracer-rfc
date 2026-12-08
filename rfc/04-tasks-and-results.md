@@ -48,7 +48,9 @@ A free worker asks for work. It sends `ready` and the controller answers with ex
 
 `pixels` is the base64 of `width * height * 3` bytes: red, green, blue, row by row from the top, no header. The bytes are already converted with the rule of part 02. The worker MUST send this only for a task it has just rendered. It MUST NOT reuse pixels from an earlier render.
 
-A result counts as no result when its id is not the id of the task this worker was given, or its width or height differs from that task, or the decoded bytes are not `width * height * 3` long. The controller MUST NOT place those pixels. Part 05 decides what happens to the task. The same rule applies to a result that arrives after the rectangle was given to someone else: part 05 keeps the first result for that id and ignores the later ones.
+A result counts as no result when its id is not the id of the task this worker was given, or its width or height differs from that task, or the decoded bytes are not `width * height * 3` long. The controller MUST NOT place those pixels. Part 05 decides what happens to the task.
+
+The controller MUST complete the rectangle with the first result that passes both those checks and the comparison with the reference image in part 07. If an earlier result fails either check, a later result that passes both MUST still be able to complete the rectangle. Once the rectangle is complete, a later result MUST NOT overwrite its pixels.
 
 ### task-error, idle, done
 
@@ -80,7 +82,7 @@ The scene is sent once per connection. Sending it with every task would repeat t
 
 The worker asks, one task at a time. The controller then knows who is free, which is what part 05 needs when it gives a lost task to someone else.
 
-The id names the rectangle. Issue 5 says a second worker on a slow tile is a second attempt of the same id, not a new one, and that the controller keeps the first result. One id per attempt would also work, but then part 05 would have to say the opposite. The two parts have to say the same thing.
+The id names the rectangle. Issue 5 says a second worker on a slow tile is a second attempt of the same id, not a new one. The controller keeps the first result that also passes the part 07 comparison. A result that fails that comparison does not complete the rectangle, so a later one still can. One id per attempt would also work, but then part 05 would have to say the opposite. The two parts have to say the same thing.
 
 `task-error` is a different type from part 03's `error`, so a receiver does not have to guess from the presence of an id. A result that does not match its task is not placed: part 05 already has to deal with a missing result.
 

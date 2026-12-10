@@ -16,7 +16,7 @@ A task is one rectangle of pixels. The controller chooses its position and its s
 
 A rectangle SHOULD NOT be larger than 64 by 64 pixels. The controller does not know how fast a worker is, so a rule about "finishing before the silence delay" cannot be checked. One rectangle for a whole image larger than that MUST NOT be sent. Part 05 may add a keep-alive that a worker sends while it renders. Until it does, silence means the worker has sent nothing, including while it renders.
 
-One connection carries one scene. The controller sends that scene once, after `welcome` (part 03) and before any task. It MUST NOT send a second `scene` on the same connection. The worker forgets the scene when the connection closes. The next render is a new connection: `welcome`, then a new `scene`. A worker therefore never keeps a scene from a previous session.
+One connection carries one scene. The controller sends that scene once, after `welcome` (part 03) and before any task. It MUST NOT send a second `scene` on the same connection, so the scene cannot change between this message and a later `task`. Every `task` on the connection is for that scene. The worker forgets the scene when the connection closes. The next render is a new connection: `welcome`, then a new `scene`. A worker therefore never keeps a scene from a previous session.
 
 The message carries the scene object and the bytes of every distinct OBJ file it names. A worker MUST NOT read the scene from its own disk: only the controller is given the scene folder.
 
@@ -36,7 +36,9 @@ If a `task` arrives while the worker is still rendering, the worker MUST NOT sta
 }
 ```
 
-`scene` is the scene object from part 01. It is not a file, and it is not an entry of `files`. `files` holds each distinct `obj` string once, even when two meshes name the same file. Each `path` MUST be exactly that string, character for character, so a worker can match a file to its objects. `bytes` is the base64 of that file. `.mtl` files are not sent: part 01 ignores them. The worker MUST NOT send `ready` before this message.
+`scene` is the scene object from part 01. It is not a file, and it is not an entry of `files`. The worker MUST read this object with the rules of part 01, not those of part 03: an unknown field is refused, not ignored. `files` holds each distinct `obj` string once, even when two meshes name the same file. Each `path` MUST be exactly that string, character for character, so a worker can match a file to its objects. `bytes` is the base64 of that file. `.mtl` files are not sent: part 01 ignores them. The worker MUST NOT send `ready` before this message.
+
+A worker that cannot decode the scene object, or cannot decode or use one of the files, MUST close the connection. It MUST NOT ask for a task with a scene it cannot render.
 
 ### task
 
